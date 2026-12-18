@@ -57,7 +57,21 @@ sudo mv tlume /usr/local/bin/
 
 ## 🚀 Usage
 
-Converting a VM is as simple as:
+### Clone directly from a Tart OCI image (no `tart` binary required)
+
+Pass any Tart OCI image reference directly to `tlume`. It pulls the image layers in parallel, decompresses Apple LZ4 disk chunks into a sparse `disk.img`, and writes a Lume `config.json`:
+
+```bash
+# Auto-derive VM name (macos-sequoia-base)
+tlume ghcr.io/cirruslabs/macos-sequoia-base:latest
+
+# Or specify a custom Lume VM name
+tlume ghcr.io/cirruslabs/macos-sequoia-base:latest my-sequoia
+```
+
+Private registries are authenticated automatically using `TART_REGISTRY_USERNAME` / `TART_REGISTRY_PASSWORD` environment variables or your Docker credentials (`~/.docker/config.json`).
+
+### Convert a local Tart VM
 
 ```bash
 tlume <machine_name>
@@ -77,7 +91,7 @@ tlume -disk-size 2TB macos-ventura    # Set disk size to 2TB
 ```
 
 This will:
-1. Copy the Tart VM to Lume format
+1. Copy or pull the Tart VM directly to `~/.lume/<machine_name>`
 2. Convert the configuration file
 3. Make the VM ready to use with Lume
 
@@ -85,7 +99,10 @@ This will:
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `-disk-size` | Disk size with unit (e.g., 100GB, 2TB) | 85GB |
+| `-disk-size` | Disk size with unit (e.g., 100GB, 2TB) | Auto-detected (OCI) / `85GB` (local) |
+| `-concurrency` | Concurrent OCI chunk downloads | `4` |
+| `-insecure` | Allow pulling from HTTP/insecure OCI registries | `false` |
+| `-force` | Overwrite existing `~/.lume/<name>` directory | `false` |
 
 ## ⚙️ How It Works
 
